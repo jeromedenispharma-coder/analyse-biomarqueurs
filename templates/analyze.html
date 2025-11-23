@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Analyse - Biomarqueurs{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4">Configuration des analyses</h1>
+
+<div class="mb-4">
+  <h2 class="h5">Aperçu des données</h2>
+  <p class="text-muted">Les 5 premières lignes de votre fichier :</p>
+  <div class="table-responsive small">
+    {{ preview_html|safe }}
+  </div>
+
+  <p class="mt-2 mb-1"><strong>Colonnes disponibles :</strong></p>
+  <div class="badge-container">
+    {% for col in colnames %}
+      <span class="badge bg-secondary me-1 mb-1">{{ col }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<hr>
+
+<div class="row g-4">
+
+  <!-- ROC -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Analyse diagnostique (ROC)</h2>
+        <p class="text-muted small">
+          Choisissez une colonne de vérité terrain (ex. réponse, statut tumoral) et
+          un ou plusieurs biomarqueurs continus.
+        </p>
+        <form action="{{ url_for('roc_analysis', dataset_id=dataset_id) }}" method="post">
+          <div class="mb-3">
+            <label class="form-label">Colonne de vérité terrain (binaire)</label>
+            <input list="columns" name="outcome_col" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">
+              Biomarqueurs (noms de colonnes, séparés par des virgules)
+            </label>
+            <input name="biomarker_cols" class="form-control"
+                   placeholder="ex: CEA, CA19_9" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">
+              Label positif (valeur considérée comme &ldquo;malade / événement&rdquo;)
+            </label>
+            <input name="positive_label" class="form-control" value="1">
+            <div class="form-text">
+              Ex : 1, &ldquo;Yes&rdquo;, &ldquo;Tumeur&rdquo;. La colonne sera binarisée sur cette valeur.
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm">
+            Lancer les courbes ROC
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Survie -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Analyse de survie (OS / PFS)</h2>
+        <p class="text-muted small">
+          Spécifiez les colonnes temps et évènement (0 = censuré, 1 = événement),
+          ainsi qu'un biomarqueur continu à étudier (dichotomisation sur la médiane).
+        </p>
+        <form action="{{ url_for('survival_analysis', dataset_id=dataset_id) }}" method="post">
+          <div class="mb-3">
+            <label class="form-label">Colonne de temps (OS ou PFS)</label>
+            <input list="columns" name="time_col" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Colonne d'évènement (0/1)</label>
+            <input list="columns" name="event_col" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Biomarqueur continu</label>
+            <input list="columns" name="biomarker_col" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-outline-success btn-sm">
+            Lancer l'analyse de survie
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<hr class="my-4">
+
+<!-- Score composite -->
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Création d'un score composite</h2>
+        <p class="text-muted small">
+          Vous pouvez définir un score linéaire de type :
+          <code>Score = w1 × biomarqueur1 + w2 × biomarqueur2 + ...</code><br>
+          Le score sera ajouté comme nouvelle colonne à votre dataset et pourra ensuite
+          être utilisé dans les analyses ROC / survie.
+        </p>
+
+        <form action="{{ url_for('create_score', dataset_id=dataset_id) }}" method="post">
+          <div class="mb-3">
+            <label class="form-label">Nom du score (nouvelle colonne)</label>
+            <input name="score_name" class="form-control" placeholder="ex: Score_biologique" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">
+              Biomarqueurs (colonnes, séparées par des virgules)
+            </label>
+            <input name="score_biomarker_cols" class="form-control"
+                   placeholder="ex: CEA, CA19_9, AFP" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">
+              Poids correspondants (séparés par des virgules)
+            </label>
+            <input name="weights" class="form-control"
+                   placeholder="ex: 0.5, 0.3, 0.2" required>
+          </div>
+          <button type="submit" class="btn btn-outline-dark btn-sm">
+            Créer le score
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mt-3 mt-lg-0">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Export du dataset annoté</h2>
+        <p class="text-muted small">
+          Vous pouvez télécharger le fichier de données incluant les scores que vous avez créés.
+        </p>
+        <a href="{{ url_for('download_dataset', dataset_id=dataset_id) }}"
+           class="btn btn-secondary btn-sm">
+          Télécharger en Excel
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<datalist id="columns">
+  {% for col in colnames %}
+    <option value="{{ col }}"></option>
+  {% endfor %}
+</datalist>
+
+{% endblock %}

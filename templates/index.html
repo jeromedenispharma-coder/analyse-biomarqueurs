@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Analyse de biomarqueurs{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Analyse des performances de biomarqueurs en oncologie</h1>
+        <p class="text-muted">
+          Uploadez un fichier Excel ou CSV (1 ligne = 1 patient, colonnes = biomarqueurs,
+          paramètres cliniques, radiologiques, anapath, survie, etc.) pour réaliser :
+        </p>
+        <ul>
+          <li>Analyse diagnostique (courbes ROC, AUC, combinaisons de biomarqueurs)</li>
+          <li>Analyse pronostique (OS / PFS : Kaplan-Meier, log-rank, HR par modèle de Cox)</li>
+          <li>Création de scores biologiques ou composites linéaires</li>
+        </ul>
+
+        <hr>
+
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="file" class="form-label">Fichier de données (.xlsx, .xls ou .csv)</label>
+            <input class="form-control" type="file" id="file" name="file"
+                   accept=".xlsx,.xls,.csv" required>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Charger le fichier
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

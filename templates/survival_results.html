@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats de survie{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Analyse de survie</h1>
+
+<p class="small text-muted">
+  Temps : <strong>{{ time_col }}</strong>,
+  évènement : <strong>{{ event_col }}</strong>,
+  biomarqueur : <strong>{{ biomarker_col }}</strong> (dichotomisation sur la médiane = {{ "%.3f"|format(median_value) }})<br>
+  Nombre de patients analysés : <strong>{{ n }}</strong>
+</p>
+
+<div class="mb-4">
+  <img src="{{ url_for('static', filename='plots/' ~ plot_file) }}"
+       alt="Courbe de Kaplan-Meier" class="img-fluid img-km">
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Test de log-rank</h2>
+        <p class="mb-0 small">
+          p-value : <strong>{{ "%.3e"|format(p_value) }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mt-3 mt-md-0">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">Modèle de Cox (biomarqueur continu)</h2>
+        <p class="mb-0 small">
+          Hazard ratio (HR) : <strong>{{ "%.3f"|format(hr) }}</strong><br>
+          IC 95% : [{{ "%.3f"|format(hr_low) }}, {{ "%.3f"|format(hr_high) }}]
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<a href="{{ url_for('analyze', dataset_id=dataset_id) }}" class="btn btn-outline-secondary btn-sm">
+  ⟵ Retour à la configuration des analyses
+</a>
+{% endblock %}

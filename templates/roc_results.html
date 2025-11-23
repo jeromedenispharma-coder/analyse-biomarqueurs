@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats ROC{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Analyse ROC</h1>
+<p class="text-muted small">
+  Vérité terrain : <strong>{{ outcome_col }}</strong> (label positif : <strong>{{ positive_label }}</strong>)
+</p>
+
+{% if results %}
+  <h2 class="h5 mt-3">Biomarqueurs individuels</h2>
+  <div class="table-responsive small mb-3">
+    <table class="table table-striped table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Biomarqueur</th>
+          <th>AUC</th>
+          <th>n (valeurs)</th>
+          <th>Courbe</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in results %}
+        <tr>
+          <td>{{ r.name }}</td>
+          <td>{{ "%.3f"|format(r.auc) }}</td>
+          <td>{{ r.n }}</td>
+          <td>
+            <img src="{{ url_for('static', filename='plots/' ~ r.plot_file) }}"
+                 alt="ROC {{ r.name }}" class="img-fluid img-roc">
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% if combo_result %}
+  <h2 class="h5 mt-4">Modèle de combinaison (régression logistique)</h2>
+  <p class="small">
+    AUC : <strong>{{ "%.3f"|format(combo_result.auc) }}</strong> (n = {{ combo_result.n }})
+  </p>
+  <p class="small mb-2"><strong>Coefficients du modèle :</strong></p>
+  <ul class="small">
+    {% for name, coef in combo_result.coeffs %}
+      <li>{{ name }} : {{ "%.3f"|format(coef) }}</li>
+    {% endfor %}
+  </ul>
+  <div class="mb-3">
+    <img src="{{ url_for('static', filename='plots/' ~ combo_result.plot_file) }}"
+         alt="ROC combinaison" class="img-fluid img-roc">
+  </div>
+{% endif %}
+
+<a href="{{ url_for('analyze', dataset_id=dataset_id) }}" class="btn btn-outline-secondary btn-sm">
+  ⟵ Retour à la configuration des analyses
+</a>
+{% endblock %}

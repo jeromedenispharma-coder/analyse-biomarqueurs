@@ -1,0 +1,24 @@
+body {
+  background-color: #f8f9fa;
+}
+
+.card {
+  border-radius: 0.6rem;
+}
+
+.img-roc,
+.img-km {
+  border: 1px solid #dee2e6;
+  padding: 4px;
+  background-color: #ffffff;
+}
+
+.badge-container {
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
